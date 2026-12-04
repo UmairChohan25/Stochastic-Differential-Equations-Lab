@@ -1,3 +1,5 @@
+
+
 # Stochastic-Differential-Equations-Lab
 Mathematical and computational investigation of stochastic differential equations, stochastic calculus, numerical approximation methods, convergence analysis and Brownian and Lévy-driven stochastic processes.
 # Stochastic Differential Equations Lab
@@ -37,7 +39,7 @@ in deep neural networks.
 | No. | Research Notebook | Status |
 |---|---|---|
 | 01 | [Brownian Motion and Wiener Processes](notebooks/01_brownian_motion.ipynb) | Completed |
-| 02 | Itô Stochastic Integration | Planned |
+| Itô Stochastic Integration | ✅ Completed |
 | 03 | Itô's Formula and Stochastic Calculus | Planned |
 | 04 | Classical SDEs and Exact Solutions | Planned |
 | 05 | Euler–Maruyama Method | Planned |
