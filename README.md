@@ -40,7 +40,7 @@ in deep neural networks.
 |:---:|-------------------|--------|
 | 01 | [Brownian Motion and Wiener Processes](notebooks/01_brownian_motion.ipynb) | Completed |
 | 02 | [Itô Stochastic Integration](notebooks/02_ito_stochastic_integration.ipynb) | Completed |
-| 03 | Itô's Formula and Stochastic Calculus | Planned |
+| 03 | [Itô's Formula and Stochastic Calculus](notebooks/03_ito_formula_stochastic_calculus.ipynb) | Completed |
 | 04 | Classical SDEs and Exact Solutions | Planned |
 | 05 | Euler–Maruyama Method | Planned |
 | 06 | Milstein Method | Planned |
