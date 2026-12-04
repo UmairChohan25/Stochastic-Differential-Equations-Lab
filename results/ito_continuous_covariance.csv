@@ -1,0 +1,5 @@
+,Constant,Brownian,Quadratic,Cubic
+Constant,1.0,0.0,0.5,0.0
+Brownian,0.0,0.5,0.0,1.0
+Quadratic,0.5,0.0,1.0,0.0
+Cubic,0.0,1.0,0.0,3.75

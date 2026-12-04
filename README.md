@@ -296,6 +296,102 @@ A complementary computational investigation of probability
 theory, classical and generalized limit theorems,
 functional weak convergence, probability metrics
 and Edgeworth expansions.
+---
+
+## Experiment 02: Itô Stochastic Integration
+
+This experiment investigates the mathematical
+construction and numerical approximation of
+stochastic integrals with respect to Brownian motion.
+
+[View Research Notebook](notebooks/02_ito_stochastic_integration.ipynb)
+
+### Mathematical Methods
+
+- Simple predictable stochastic processes
+- Left-point stochastic Riemann sums
+- Itô isometry
+- Cross-isometry
+- Martingale properties
+- Conditional expectations
+- Gaussian and non-Gaussian stochastic integrals
+- Strong convergence analysis
+- Brownian bridge reference sampling
+- Itô-Stratonovich conversion
+- Anticipative counterexamples
+- Multidimensional stochastic integration
+- Matrix-valued covariance identities
+- Monte Carlo uncertainty analysis
+
+### Strong Convergence Results
+
+| Integrand | Estimated exponent | Theoretical exponent |
+|---|---:|---:|
+| Linear time | 1.004438 | 1.0 |
+| Brownian | 0.499658 | 0.5 |
+| Quadratic | 0.500708 | 0.5 |
+| Exponential | 0.505153 | 0.5 |
+
+### Selected Numerical Results
+
+| Metric | Result |
+|---|---:|
+| Constant integrand maximum error | 0.0 |
+| Brownian integral algebraic error | 7.99e-15 |
+| Constant matrix algebraic error | 4.44e-15 |
+| Conditional intervals containing zero | 47/50 |
+| Anticipative isometry discrepancy | 1.922376 |
+| Constant matrix covariance relative error | 1.3268% |
+| Time-dependent covariance relative error | 0.7181% |
+
+### Deterministic Stochastic Integrals
+
+![Deterministic Integrals](figures/ito_deterministic_distributions.png)
+
+### Itô Isometry
+
+![Ito Isometry](figures/ito_adapted_isometry.png)
+
+### Non-Gaussian Stochastic Integrals
+
+![Non-Gaussian Integrals](figures/ito_nongaussian_integral.png)
+
+### Strong Convergence
+
+![Strong Convergence](figures/ito_exact_benchmark_convergence.png)
+
+### Itô versus Stratonovich Integration
+
+![Integration Conventions](figures/ito_integration_conventions.png)
+
+### Cross-Isometry
+
+![Cross Isometry](figures/ito_cross_isometry.png)
+
+### Anticipative Counterexample
+
+![Anticipative Counterexample](figures/ito_anticipative_counterexample.png)
+
+### Multidimensional Stochastic Integration
+
+![Multidimensional Integrals](figures/ito_multidimensional_paths.png)
+
+### Nonlinear Correlation Transformation
+
+![Correlation Transformation](figures/ito_correlation_transformation.png)
+
+### Research Relevance
+
+The experiment provides mathematical and computational
+foundations for analysing Brownian-driven stochastic
+differential equations and stochastic optimization.
+
+It demonstrates that Gaussian driving processes
+can produce non-Gaussian stochastic integral outputs,
+and highlights the importance of predictability,
+integration conventions and covariance structures.
+
+---
 
 ## Research Roadmap
 
@@ -317,7 +413,20 @@ and Edgeworth expansions.
 - [x] Matrix-valued quadratic variation
 
 ### Stochastic Calculus
+### Stochastic Integration
 
+- [x] Construction of the Itô integral
+- [x] Deterministic integrands
+- [x] Adapted stochastic integrands
+- [x] Itô isometry
+- [x] Cross-isometry
+- [x] Martingale properties
+- [x] Strong convergence analysis
+- [x] Non-Gaussian stochastic integrals
+- [x] Itô-Stratonovich comparison
+- [x] Anticipative counterexamples
+- [x] Multidimensional stochastic integration
+- [x] Matrix-valued covariance analysis
 - [ ] Itô stochastic integration
 - [ ] Itô isometry
 - [ ] Adapted stochastic integrands

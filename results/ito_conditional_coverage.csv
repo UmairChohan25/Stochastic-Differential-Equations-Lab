@@ -1,0 +1,6 @@
+Integrand,Number of Groups,Intervals Containing Zero,Intervals Excluding Zero,Observed Coverage
+Brownian,10,10,0,1.0
+Quadratic,10,9,1,0.9
+Cubic,10,9,1,0.9
+Sine,10,10,0,1.0
+Exponential,10,9,1,0.9
