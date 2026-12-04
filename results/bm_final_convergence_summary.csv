@@ -1,0 +1,9 @@
+Experiment,Estimated Exponent,Theoretical Exponent,Absolute Error
+Brownian variance scaling,1.000417,1.0,0.0004169999999998897
+Hurst exponent,0.499032,0.5,0.0009680000000000244
+Quadratic variation variance,-1.000681,-1.0,0.0006809999999999317
+Quadratic variation RMSE,-0.500336,-0.5,0.00033600000000000296
+Total variation growth,0.499843,0.5,0.00015700000000001824
+First-passage theoretical tail,0.498505,0.5,0.001495000000000024
+First-passage Monte Carlo tail,0.497298,0.5,0.002701999999999982
+Matrix quadratic variation,-0.498335,-0.5,0.0016650000000000276
