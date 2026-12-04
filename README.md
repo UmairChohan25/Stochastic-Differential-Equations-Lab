@@ -1,7 +1,3 @@
-
-
-# Stochastic-Differential-Equations-Lab
-Mathematical and computational investigation of stochastic differential equations, stochastic calculus, numerical approximation methods, convergence analysis and Brownian and Lévy-driven stochastic processes.
 # Stochastic Differential Equations Lab
 
 A mathematical and computational investigation of stochastic
@@ -40,8 +36,8 @@ in deep neural networks.
 |:---:|-------------------|--------|
 | 01 | [Brownian Motion and Wiener Processes](notebooks/01_brownian_motion.ipynb) | Completed |
 | 02 | [Itô Stochastic Integration](notebooks/02_ito_stochastic_integration.ipynb) | Completed |
-| 03 | [Itô's Formula and Stochastic Calculus](notebooks/03%20%E2%80%94%20It%C3%B4%27s%20Formula%20and%20Stochastic%20Calculus.ipynb) | Completed |
-| 04 | Classical SDEs and Exact Solutions | Planned |
+| 03 | [Itô's Formula and Stochastic Calculus](notebooks/03%20%E2%80%94%20It%C3%B4%27s%20Formula%20and%20Stochastic%20Calculus) | Completed |
+| 04 | [Classical SDEs and Exact Solutions](notebooks/04_classical_sdes_exact_solutions.ipynb) | Completed |
 | 05 | Euler–Maruyama Method | Planned |
 | 06 | Milstein Method | Planned |
 | 07 | Strong and Weak Convergence | Planned |
@@ -286,9 +282,7 @@ quadratic variation and stochastic integration provide
 important benchmarks for investigating the suitability
 of Brownian-driven stochastic models.
 
-The current experiments investigate established
-mathematical models rather than empirical neural
-network gradient noise.
+Notebook 04 extends this connection through a controlled scalar quadratic SGD benchmark. It isolates the effect of learning rate and curvature on the accuracy of the first-order Ornstein–Uhlenbeck approximation, even with Gaussian gradient noise. The current experiments investigate mathematical models rather than empirical neural network gradient noise.
 
 ## Related Research Repository
 
@@ -395,6 +389,116 @@ integration conventions and covariance structures.
 
 ---
 
+## Experiment 03: Itô's Formula and Stochastic Calculus
+
+This notebook develops the stochastic calculus foundations used to derive exact solutions in Experiment 04, including Itô's formula and transformations of Brownian-driven stochastic processes.
+
+[View Research Notebook](notebooks/03%20%E2%80%94%20It%C3%B4%27s%20Formula%20and%20Stochastic%20Calculus)
+
+---
+
+## Experiment 04: Classical SDEs and Exact Solutions
+
+This experiment investigates exact analytical solutions, exact grid-point simulation, statistical validation and the limitations of first-order diffusion approximations to discrete stochastic optimization.
+
+[View Research Notebook](notebooks/04_classical_sdes_exact_solutions.ipynb)
+
+### Mathematical Methods
+
+- Arithmetic and geometric Brownian motion (ABM and GBM)
+- Itô transformations and integrating factors
+- Exact Gaussian transition distributions
+- Ornstein–Uhlenbeck (OU) mean reversion and invariant distributions
+- Stationary initialization and exponential autocorrelation
+- Mean-reversion parameter estimation and ergodic time averages
+- Brownian bridge endpoint constraints and covariance kernels
+- Time-dependent linear SDEs with decreasing diffusion
+- Kolmogorov–Smirnov goodness-of-fit tests and Benjamini–Yekutieli correction
+- Discrete Gaussian SGD and first-order OU diffusion approximations
+- Empirical Wasserstein-1 distances and analytical Wasserstein-2 asymptotics
+
+### Exact SDE Validation
+
+| Process | Empirical mean | Theoretical mean | Empirical variance | Theoretical variance | KS p-value |
+|---|---:|---:|---:|---:|---:|
+| ABM (terminal) | 1.515380 | 1.500000 | 0.644710 | 0.640000 | 0.053047 |
+| GBM (terminal) | 1.358725 | 1.349859 | 0.322804 | 0.316157 | 0.177249 |
+| OU (terminal) | 2.002293 | 2.000136 | 0.156389 | 0.160000 | 0.673443 |
+| Brownian bridge (midpoint) | 0.003713 | 0.000000 | 0.249316 | 0.250000 | 0.508400 |
+
+None of these specified marginal laws was rejected at the 5% significance level. This does not prove equality of the complete process laws. The ABM result is close to the significance threshold.
+
+### Stationarity, Temporal Dependence and Time-Dependent Diffusion
+
+| Metric | Numerical result | Theoretical benchmark |
+|---|---:|---:|
+| OU mean-reversion rate | 1.964851 | 2.000000 |
+| OU half-life | 0.352773 | 0.346574 |
+| OU correlation time | 0.508944 | 0.500000 |
+| Long-run time-averaged mean | 1.983298 | 2.000000 |
+| Long-run second central moment | 0.160814 | 0.160000 |
+| Brownian bridge covariance RMSE | 0.000995 | 0 |
+| Brownian bridge maximum covariance error | 0.003264 | 0 |
+| Time-dependent SDE peak variance time | 0.570000 | 0.600798 |
+| Time-dependent SDE maximum variance | 0.135928 | 0.131923 (grid) |
+
+The five time-dependent SDE marginal tests remained unrejected after Benjamini–Yekutieli correction. The OU autocorrelation fitting window was informed by the known theoretical model, and the long-run results illustrate rather than prove ergodicity.
+
+### SGD Diffusion Approximation: Key Research Result
+
+For a scalar quadratic objective with curvature $h>0$, learning rate $\eta$ and independent Gaussian gradient noise of variance $\sigma_g^2$, discrete SGD is stable when $0<\eta h<2$.
+
+The exact stationary variance and first-order OU approximation are
+
+$$
+V_{\mathrm{SGD}}=\frac{\eta\sigma_g^2}{h(2-\eta h)},\qquad
+V_{\mathrm{OU}}=\frac{\eta\sigma_g^2}{2h}.
+$$
+
+The relative stationary variance underestimation is exactly $\eta h/2$.
+
+| Learning rate (h = 2) | Exact SGD stationary variance | OU stationary variance | OU underestimation |
+|---:|---:|---:|---:|
+| 0.005 | 0.001256 | 0.001250 | 0.5% |
+| 0.010 | 0.002525 | 0.002500 | 1% |
+| 0.025 | 0.006410 | 0.006250 | 2.5% |
+| 0.050 | 0.013158 | 0.012500 | 5% |
+| 0.100 | 0.027778 | 0.025000 | 10% |
+| 0.200 | 0.062500 | 0.050000 | 20% |
+| 0.400 | 0.166667 | 0.100000 | 40% |
+| 0.600 | 0.375000 | 0.150000 | 60% |
+| 0.800 | 1.000000 | 0.200000 | 80% |
+| 0.950 | 4.750000 | 0.237500 | 95% |
+
+The Monte Carlo experiment used 10,000 trajectories per learning rate. Empirical terminal Wasserstein-1 distances increased from 0.000074 to 1.369483 across the selected learning rates. Terminal comparisons use matched observation times within each learning-rate experiment, which are not identical across all learning rates.
+
+### Stationary Wasserstein Convergence
+
+| Metric | Result |
+|---|---:|
+| Estimated analytical Wasserstein-2 exponent | 1.500716 |
+| Theoretical exponent | 1.500000 |
+
+For fixed positive curvature and noise variance, the stationary Gaussian distributions satisfy
+
+$$
+W_2=\frac{\sigma_g\sqrt{h}}{4\sqrt{2}}\eta^{3/2}+O(\eta^{5/2}).
+$$
+
+The fitted exponent numerically confirms the scaling of the analytical formula. It is not a Monte Carlo estimate or a universal weak or strong convergence rate for SGD.
+
+### Research Relevance
+
+Even with exactly quadratic loss and Gaussian gradient noise, the first-order OU approximation increasingly underestimates stationary SGD variance near the discrete stability boundary. This isolates a finite-learning-rate limitation independently of non-Gaussianity. The scalar benchmark does not establish the validity or invalidity of diffusion models for actual deep neural networks.
+
+### References
+
+- Särkkä, S., & Solin, A. (2019). *Applied Stochastic Differential Equations*. [Cambridge University Press](https://doi.org/10.1017/9781108186735).
+- Mandt, S., Hoffman, M. D., & Blei, D. M. (2017). [Stochastic Gradient Descent as Approximate Bayesian Inference](https://www.jmlr.org/papers/v18/17-214.html). JMLR.
+- Li, Q., Tai, C., & E, W. (2019). [Stochastic Modified Equations and Dynamics of Stochastic Gradient Algorithms I: Mathematical Foundations](https://www.jmlr.org/papers/v20/17-526.html). JMLR.
+
+---
+
 ## Research Roadmap
 
 ### Brownian Motion
@@ -414,7 +518,6 @@ integration conventions and covariance structures.
 - [x] Multidimensional Brownian motion
 - [x] Matrix-valued quadratic variation
 
-### Stochastic Calculus
 ### Stochastic Integration
 
 - [x] Construction of the Itô integral
@@ -429,15 +532,22 @@ integration conventions and covariance structures.
 - [x] Anticipative counterexamples
 - [x] Multidimensional stochastic integration
 - [x] Matrix-valued covariance analysis
-- [ ] Itô stochastic integration
-- [ ] Itô isometry
-- [ ] Adapted stochastic integrands
-- [ ] Itô's formula
-- [ ] Stratonovich integration
+
+### Stochastic Calculus
+
+- [x] Itô's formula
+- [x] Stochastic calculus
+- [x] Itô–Stratonovich comparison
 
 ### Numerical Stochastic Differential Equations
 
-- [ ] Exact SDE solutions
+- [x] Exact SDE solutions
+- [x] Arithmetic and geometric Brownian motion
+- [x] Ornstein–Uhlenbeck dynamics
+- [x] Stationarity, autocorrelation and ergodicity
+- [x] Brownian bridge covariance validation
+- [x] Time-dependent linear SDEs
+- [x] Scalar Gaussian SGD–OU approximation benchmark
 - [ ] Euler–Maruyama method
 - [ ] Milstein method
 - [ ] Strong convergence
@@ -451,13 +561,16 @@ integration conventions and covariance structures.
 - [ ] Alpha-stable processes
 - [ ] Jump-driven stochastic equations
 - [ ] Brownian versus Lévy approximations
-- [ ] Stochastic gradient dynamics
+- [ ] Non-Gaussian and high-dimensional stochastic gradient dynamics
 
 ## Limitations
 
 - Numerical experiments do not constitute formal proofs.
 - Monte Carlo estimates contain sampling uncertainty.
-- Finite observation grids introduce discretization bias.
+- Numerical approximations and quadrature may introduce discretization bias; exact transitions preserve grid-point laws up to floating-point error.
+- Marginal goodness-of-fit tests do not establish the full joint law of a process.
+- The scalar SGD benchmark assumes quadratic loss and independent additive Gaussian gradient noise.
+- The fitted stationary Wasserstein exponent uses analytical variances, not an independent Monte Carlo convergence estimate.
 - Pointwise confidence intervals are not simultaneous intervals.
 - Convergence regressions are descriptive.
 - Correlated Brownian simulations assume positive-definite covariance.
@@ -465,9 +578,7 @@ integration conventions and covariance structures.
 
 ## Research Status
 
-Ongoing independent computational investigation of established
-mathematical results in stochastic analysis, stochastic differential
-equations and scientific computing.
+Notebooks 01–04: completed experimental work. Next: Euler–Maruyama and Milstein numerical methods, followed by strong and weak convergence analysis. Ongoing independent computational investigation of established mathematical results in stochastic analysis, stochastic differential equations and scientific computing.
 
 ## License
 
