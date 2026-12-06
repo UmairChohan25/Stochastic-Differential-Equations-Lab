@@ -36,7 +36,7 @@ in deep neural networks.
 |:---:|-------------------|--------|
 | 01 | [Brownian Motion and Wiener Processes](notebooks/01_brownian_motion.ipynb) | Completed |
 | 02 | [Itô Stochastic Integration](notebooks/02_ito_stochastic_integration.ipynb) | Completed |
-| 03 | [Itô's Formula and Stochastic Calculus](notebooks/03%20%E2%80%94%20It%C3%B4%27s%20Formula%20and%20Stochastic%20Calculus) | Completed |
+| 03 | [Itô's Formula and Stochastic Calculus](notebooks/03_ito_formula_stochastic_calculus.ipynb) | Completed |
 | 04 | [Classical SDEs and Exact Solutions](notebooks/04_classical_sdes_exact_solutions.ipynb) | Completed |
 | 05 | [Euler–Maruyama Method](notebooks/05_euler_maruyama_method.ipynb) | Completed |
 | 06 | [Milstein Method](notebooks/06_milstein_method.ipynb) | Completed |
@@ -187,26 +187,125 @@ The repository includes reusable Python implementations of:
 - Brownian bridges with prescribed endpoints.
 - Multidimensional correlated Brownian motion.
 
-The numerical SDE solvers in `src/solvers.py` include Euler–Maruyama and scalar Milstein, with externally supplied Brownian increments for coupled experiments. The current solver interfaces use different coefficient argument conventions; Notebook 06 uses adapters to preserve compatibility.
+### Numerical SDE Solvers
+
+The reusable numerical solvers in `src/solvers.py` implement:
+
+- Euler–Maruyama discretization.
+- Scalar Milstein discretization.
+- Shared simulation parameter validation.
+- Externally supplied Brownian increments.
+- Reproducible random number generation.
+- Coupled numerical experiments.
+
+Both solvers use the standardized coefficient convention
+`coefficient(t, x)` and the step-count parameter `N`.
+
+```python
+from src.solvers import euler_maruyama, milstein
+
+times, paths = euler_maruyama(
+    drift,
+    diffusion,
+    x0=1.0,
+    T=1.0,
+    N=100,
+    n_paths=1000,
+    seed=42
+)
+
+times, paths = milstein(
+    drift,
+    diffusion,
+    diffusion_derivative,
+    x0=1.0,
+    T=1.0,
+    N=100,
+    n_paths=1000,
+    seed=42
+)
+```
+
+Both solvers return a time grid of shape `(N + 1,)`
+and a trajectory array of shape `(n_paths, N + 1)`.
+
+Externally generated Brownian increments can be supplied
+through the `dW` parameter to support pathwise comparisons.
+
 
 ## Automated Testing
 
-The simulation modules include automated tests for:
+The repository contains 118 automated tests validating
+stochastic processes, stochastic integration and numerical
+SDE solvers.
 
-- Output dimensions.
-- Initial and terminal conditions.
+### Test Suite
+
+| Test module | Number of tests |
+|---|---:|
+| Stochastic processes | 7 |
+| Brownian bridges | 7 |
+| Multidimensional Brownian motion | 9 |
+| Ito stochastic integration | 23 |
+| Euler–Maruyama solver | 34 |
+| Milstein solver | 38 |
+| **Total** | **118** |
+
+### Validation Coverage
+
+- Output dimensions and initial conditions.
 - Time-grid construction.
-- Reproducibility.
-- Input validation.
-- Covariance matrix validity.
+- Random seed reproducibility.
+- External Brownian increment reproducibility.
+- Covariance matrix validation.
 - Brownian bridge variance.
 - Statistical covariance recovery.
+- Deterministic consistency.
+- Exact arithmetic Brownian motion recovery.
+- Time-dependent and state-dependent coefficients.
+- Multiplicative noise discretization.
+- Milstein correction term.
+- Nonlinear diffusion derivatives.
+- Additive-noise equivalence.
+- Invalid simulation parameter rejection.
+- Non-finite Brownian increment rejection.
 
-Run the test suite:
+### Running the Tests
 
 ```bash
 python -m pytest tests/ -v
 ```
+
+Latest recorded regression result:
+
+```text
+118 passed in 0.24s
+```
+
+The recorded execution time is hardware dependent.
+
+### Clean-Kernel Notebook Validation
+
+Notebooks 05 and 06 have both been successfully executed
+from fresh Jupyter kernels following solver standardization.
+
+```bash
+jupyter nbconvert --to notebook --execute \
+    notebooks/05_euler_maruyama_method.ipynb \
+    --output 05_validation.ipynb \
+    --output-dir /tmp \
+    --ExecutePreprocessor.timeout=1200
+
+jupyter nbconvert --to notebook --execute \
+    notebooks/06_milstein_method.ipynb \
+    --output 06_validation.ipynb \
+    --output-dir /tmp \
+    --ExecutePreprocessor.timeout=1200
+```
+
+Successful automated testing and notebook execution
+support computational reproducibility but do not
+constitute mathematical proofs of convergence.
 
 ## Repository Structure
 
@@ -220,6 +319,12 @@ Stochastic-Differential-Equations-Lab/
 │   ├── solvers.py
 │   └── metrics.py
 ├── tests/
+│   ├── test_processes.py
+│   ├── test_brownian_bridge.py
+│   ├── test_multidimensional_brownian.py
+│   ├── test_integrators.py
+│   ├── test_euler_maruyama.py
+│   └── test_milstein.py
 ├── experiments/
 ├── figures/
 ├── results/
@@ -392,7 +497,7 @@ integration conventions and covariance structures.
 
 This notebook develops the stochastic calculus foundations used to derive exact solutions in Experiment 04, including Itô's formula and transformations of Brownian-driven stochastic processes.
 
-[View Research Notebook](notebooks/03%20%E2%80%94%20It%C3%B4%27s%20Formula%20and%20Stochastic%20Calculus)
+[View Research Notebook](notebooks/03_ito_formula_stochastic_calculus.ipynb)
 
 ---
 
@@ -540,12 +645,12 @@ The GBM strong experiment uses 10,000 coupled trajectories across eight resoluti
 
 | Target RMSE | Euler steps | Milstein steps | Observed Milstein speedup |
 |---:|---:|---:|---:|
-| 0.05 | 16 | 8 | 1.54x |
-| 0.02 | 64 | 8 | 7.03x |
-| 0.01 | 256 | 16 | 15.12x |
-| 0.005 | 1024 | 32 | 28.04x |
+| 0.05 | 16 | 8 | 1.37x |
+| 0.02 | 64 | 8 | 5.51x |
+| 0.01 | 256 | 16 | 12.00x |
+| 0.005 | 1024 | 32 | 24.46x |
 
-The recorded benchmark uses 5,000 trajectories and five runtime repetitions per resolution, excluding random-number generation. Milstein has 30.89–64.13% overhead at identical resolutions, but achieves all seven tested accuracy targets compared with four for Euler–Maruyama. Speedups are specific to the recorded hardware, implementations, tested grid and empirical RMSE targets; they are not universal performance guarantees.
+The recorded benchmark uses 5,000 trajectories and five runtime repetitions per resolution, excluding random-number generation. Milstein has 35.67–83.17% overhead at identical resolutions, but achieves all seven tested accuracy targets compared with four for Euler–Maruyama. Speedups are specific to the recorded hardware, implementations, tested grid and empirical RMSE targets; they are not universal performance guarantees.
 
 ### Mean-Square Stability
 
@@ -619,6 +724,12 @@ The results distinguish pathwise accuracy, expectation accuracy, stability and c
 - [x] Mean-square stability (scalar linear test equation)
 - [x] Additive-noise equivalence
 - [x] Accuracy–cost benchmarking
+- [x] Standardized numerical solver APIs
+- [x] Shared numerical input validation
+- [x] Dedicated Euler–Maruyama automated tests
+- [x] Dedicated Milstein automated tests
+- [x] Full 118-test regression validation
+- [x] Clean-kernel validation of Notebooks 05 and 06
 - [ ] Dedicated strong and weak convergence study (Notebook 07)
 - [ ] Multidimensional SDEs
 

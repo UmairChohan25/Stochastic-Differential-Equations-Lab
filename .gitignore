@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local editor and temporary backup files
+*.bak
+*.save
+*.swp
+*.swo
+*~
+*_backup.ipynb
