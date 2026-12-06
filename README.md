@@ -38,8 +38,8 @@ in deep neural networks.
 | 02 | [Itô Stochastic Integration](notebooks/02_ito_stochastic_integration.ipynb) | Completed |
 | 03 | [Itô's Formula and Stochastic Calculus](notebooks/03%20%E2%80%94%20It%C3%B4%27s%20Formula%20and%20Stochastic%20Calculus) | Completed |
 | 04 | [Classical SDEs and Exact Solutions](notebooks/04_classical_sdes_exact_solutions.ipynb) | Completed |
-| 05 | Euler–Maruyama Method | Planned |
-| 06 | Milstein Method | Planned |
+| Euler–Maruyama Method | Completed |
+| Milstein Method | Planned |
 | 07 | Strong and Weak Convergence | Planned |
 | 08 | Multidimensional SDEs | Planned |
 | 09 | Lévy-Driven SDEs | Planned |
