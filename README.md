@@ -39,7 +39,7 @@ in deep neural networks.
 | 03 | [Itô's Formula and Stochastic Calculus](notebooks/03%20%E2%80%94%20It%C3%B4%27s%20Formula%20and%20Stochastic%20Calculus) | Completed |
 | 04 | [Classical SDEs and Exact Solutions](notebooks/04_classical_sdes_exact_solutions.ipynb) | Completed |
 | 05 | [Euler–Maruyama Method](notebooks/05_euler_maruyama_method.ipynb) | Completed |
-| 06 | Milstein Method | Planned |
+| 06 | [Milstein Method](notebooks/06_milstein_method.ipynb) | Completed |
 | 07 | Strong and Weak Convergence | Planned |
 | 08 | Multidimensional SDEs | Planned |
 | 09 | Lévy-Driven SDEs | Planned |
@@ -187,8 +187,7 @@ The repository includes reusable Python implementations of:
 - Brownian bridges with prescribed endpoints.
 - Multidimensional correlated Brownian motion.
 
-Additional numerical integration and SDE solvers
-will be developed in subsequent experiments.
+The numerical SDE solvers in `src/solvers.py` include Euler–Maruyama and scalar Milstein, with externally supplied Brownian increments for coupled experiments. The current solver interfaces use different coefficient argument conventions; Notebook 06 uses adapters to preserve compatibility.
 
 ## Automated Testing
 
@@ -499,6 +498,71 @@ Even with exactly quadratic loss and Gaussian gradient noise, the first-order OU
 
 ---
 
+## Experiment 05: Euler–Maruyama Method
+
+This notebook investigates the Euler–Maruyama numerical approximation of Itô SDEs. Its reusable solver also provides the baseline for the coupled comparisons in Experiment 06.
+
+[View Research Notebook](notebooks/05_euler_maruyama_method.ipynb)
+
+---
+
+## Experiment 06: Milstein Method
+
+This experiment investigates scalar Milstein discretization, strong and weak convergence, additive-noise equivalence, computational efficiency and mean-square stability.
+
+[View Research Notebook](notebooks/06_milstein_method.ipynb)
+
+### Mathematical Methods
+
+- Scalar Itô–Taylor expansion and diffusion derivative correction
+- Coupled Brownian increments and exact GBM benchmarks
+- Terminal MAE and RMSE; global and asymptotic log-log convergence regression
+- Analytical GBM raw moments using Gauss–Hermite quadrature
+- Paired Monte Carlo weak-bias estimation and pointwise confidence intervals
+- Exact OU transitions coupled with ordinary Brownian increments
+- Repeated median-runtime benchmarking and accuracy–cost comparisons
+- Analytical mean-square stability regions for real scalar linear SDEs
+
+### Numerical Convergence Results
+
+| Experiment | Euler–Maruyama | Milstein | Theoretical orders (Euler / Milstein) |
+|---|---:|---:|---:|
+| GBM strong MAE | 0.496450 | 0.990563 | 0.5 / 1.0 |
+| GBM strong RMSE | 0.507268 | 0.991517 | 0.5 / 1.0 |
+| GBM weak first moment | 0.996924 | 0.996924 | 1.0 / 1.0 |
+| GBM weak second moment | 0.992213 | 0.992989 | 1.0 / 1.0 |
+| GBM weak third moment | 0.985166 | 0.990467 | 1.0 / 1.0 |
+| OU strong RMSE | 1.008968 | 1.008968 | 1.0 / 1.0 |
+
+The GBM strong experiment uses 10,000 coupled trajectories across eight resolutions (8–1,024 steps). The weak orders are fitted to analytical discrete-time moment errors, not noisy Monte Carlo estimates. For the additive-noise OU benchmark, the maximum difference between the two numerical methods is exactly zero in the recorded simulation.
+
+### Computational Efficiency
+
+| Target RMSE | Euler steps | Milstein steps | Observed Milstein speedup |
+|---:|---:|---:|---:|
+| 0.05 | 16 | 8 | 1.54x |
+| 0.02 | 64 | 8 | 7.03x |
+| 0.01 | 256 | 16 | 15.12x |
+| 0.005 | 1024 | 32 | 28.04x |
+
+The recorded benchmark uses 5,000 trajectories and five runtime repetitions per resolution, excluding random-number generation. Milstein has 30.89–64.13% overhead at identical resolutions, but achieves all seven tested accuracy targets compared with four for Euler–Maruyama. Speedups are specific to the recorded hardware, implementations, tested grid and empirical RMSE targets; they are not universal performance guarantees.
+
+### Mean-Square Stability
+
+For the real scalar linear test equation with drift coefficient lambda = -2 and diffusion coefficient beta = 1, the strict stable step-size thresholds are 0.75 for Euler–Maruyama and 2/3 for Milstein. At step size 0.7, the second-moment amplification factors are 0.86 and 1.105, respectively. Thus Euler–Maruyama is stable while explicit Milstein is unstable in this example.
+
+### Research Relevance
+
+The results distinguish pathwise accuracy, expectation accuracy, stability and computational cost. A higher-order discretization can improve the numerical approximation of a chosen SDE without establishing whether that SDE accurately models discrete SGD. These experiments concern scalar benchmark equations rather than empirical deep neural network gradient noise.
+
+### References
+
+- Higham, D. J. (2001). [An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations](https://doi.org/10.1137/S0036144500378302). SIAM Review.
+- Kloeden, P. E., & Platen, E. (1992). [Numerical Solution of Stochastic Differential Equations](https://doi.org/10.1007/978-3-662-12616-5). Springer.
+- Buckwar, E., & Sickenberger, T. [A comparative linear mean-square stability analysis of Maruyama- and Milstein-type methods](https://arxiv.org/abs/0912.1968).
+
+---
+
 ## Research Roadmap
 
 ### Brownian Motion
@@ -548,11 +612,14 @@ Even with exactly quadratic loss and Gaussian gradient noise, the first-order OU
 - [x] Brownian bridge covariance validation
 - [x] Time-dependent linear SDEs
 - [x] Scalar Gaussian SGD–OU approximation benchmark
-- [ ] Euler–Maruyama method
-- [ ] Milstein method
-- [ ] Strong convergence
-- [ ] Weak convergence
-- [ ] Numerical stability
+- [x] Euler–Maruyama method
+- [x] Milstein method
+- [x] Strong convergence (scalar GBM and OU benchmarks)
+- [x] Weak convergence (GBM polynomial moments)
+- [x] Mean-square stability (scalar linear test equation)
+- [x] Additive-noise equivalence
+- [x] Accuracy–cost benchmarking
+- [ ] Dedicated strong and weak convergence study (Notebook 07)
 - [ ] Multidimensional SDEs
 
 ### Non-Gaussian Stochastic Models
@@ -575,10 +642,12 @@ Even with exactly quadratic loss and Gaussian gradient noise, the first-order OU
 - Convergence regressions are descriptive.
 - Correlated Brownian simulations assume positive-definite covariance.
 - Empirical neural network gradient noise is not yet investigated.
+- Scalar Milstein results do not establish convergence for general multidimensional noncommutative noise.
+- Runtime measurements and empirical accuracy targets depend on hardware, implementation and the tested resolutions.
 
 ## Research Status
 
-Notebooks 01–04: completed experimental work. Next: Euler–Maruyama and Milstein numerical methods, followed by strong and weak convergence analysis. Ongoing independent computational investigation of established mathematical results in stochastic analysis, stochastic differential equations and scientific computing.
+Notebooks 01–06: completed experimental work. Next: Notebook 07, a dedicated investigation of strong and weak convergence, followed by multidimensional and Lévy-driven SDEs. Ongoing independent computational investigation of established mathematical results in stochastic analysis, stochastic differential equations and scientific computing.
 
 ## License
 
