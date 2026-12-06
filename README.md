@@ -41,7 +41,7 @@ in deep neural networks.
 | 05 | [Euler–Maruyama Method](notebooks/05_euler_maruyama_method.ipynb) | Completed |
 | 06 | [Milstein Method](notebooks/06_milstein_method.ipynb) | Completed |
 | 07 | [Strong and Weak Convergence](notebooks/07_strong_weak_convergence.ipynb) | Completed |
-| 08 | Multidimensional SDEs | Planned |
+| 08 | [Multidimensional SDEs](notebooks/08_multidimensional_sdes.ipynb) | Completed |
 | 09 | Lévy-Driven SDEs | Planned |
 | 10 | SDE Approximations of SGD | Planned |
 
@@ -387,6 +387,21 @@ important benchmarks for investigating the suitability
 of Brownian-driven stochastic models.
 
 Notebook 04 extends this connection through a controlled scalar quadratic SGD benchmark. It isolates the effect of learning rate and curvature on the accuracy of the first-order Ornstein–Uhlenbeck approximation, even with Gaussian gradient noise. The current experiments investigate mathematical models rather than empirical neural network gradient noise.
+
+Notebook 08 extends the scalar SGD benchmark to
+multidimensional quadratic optimization. It isolates
+finite-learning-rate covariance bias, anisotropic
+gradient noise, low-rank stochastic forcing and
+distributional differences under matched covariance.
+
+The experiments demonstrate that matching leading
+conditional drift and covariance is not sufficient
+to establish distributional equivalence between
+discrete SGD and its Brownian diffusion approximation.
+
+These are controlled mathematical experiments rather
+than empirical investigations of deep neural network
+gradient noise.
 
 ## Related Research Repository
 
@@ -851,6 +866,391 @@ derivations are provided in the research notebook.
 
 ---
 
+## Experiment 08: Multidimensional Stochastic Differential Equations
+
+This experiment develops a mathematical and computational
+framework for multidimensional stochastic differential
+equations, correlated diffusion, numerical approximation,
+stochastic stability, covariance estimation and Brownian
+diffusion approximations of stochastic gradient descent.
+
+[View Research Notebook](notebooks/08_multidimensional_sdes.ipynb)
+
+### Mathematical and Computational Methods
+
+- Multidimensional and correlated Brownian motion
+- Positive semidefinite covariance matrix validation
+- Cholesky and spectral covariance factorization
+- Rank-deficient stochastic diffusion
+- Matrix-valued quadratic covariation
+- Multidimensional Ito formula and mixed derivatives
+- Stochastic energy functionals and infinitesimal generators
+- General vectorized Euler-Maruyama discretization
+- Rectangular and state-dependent diffusion matrices
+- Multivariate arithmetic and geometric Brownian motion
+- Multivariate Ornstein-Uhlenbeck processes
+- Van Loan exact Gaussian transition construction
+- Continuous and discrete Lyapunov equations
+- Commutative and noncommutative diffusion vector fields
+- Lie bracket analysis and multidimensional Milstein
+- Strong convergence using coupled Brownian trajectories
+- Deterministic analytical weak convergence benchmarks
+- Kronecker-product mean-square stability operators
+- Nonnormal drift and transient stochastic amplification
+- Effective-rank covariance estimation
+- High-dimensional runtime and output storage benchmarking
+- Brownian diffusion approximations of quadratic SGD
+- Matched-covariance non-Gaussian noise experiments
+
+### Experimental Configuration
+
+| Parameter | Value |
+|---|---:|
+| Base random seed | 42 |
+| Standard Brownian trajectories | 10,000 |
+| Standard Brownian time steps | 256 |
+| Strong convergence trajectories | 10,000 |
+| Maximum convergence time steps | 1,024 |
+| Noncommutative reference time steps | 4,096 |
+| Independent radial diagnostic replications | 100 |
+| Maximum investigated state dimension | 100 |
+| Quadratic SGD state dimension | 5 |
+| Non-Gaussian terminal samples per model | 20,000 |
+| Research hypotheses | 6 |
+| Populated notebook cells | 118 |
+
+### Consolidated Convergence Results
+
+| Research experiment | Observed exponent | Theoretical exponent |
+|---|---:|---:|
+| Quadratic covariation RMSE | 0.500789 | 0.5 |
+| Euler-Maruyama strong convergence | 0.501622 | 0.5 |
+| Commutative Milstein strong convergence | 0.996548 | 1.0 |
+| Euler-Maruyama weak convergence | 0.997838 | 1.0 |
+| Milstein weak convergence | 0.998200 | 1.0 |
+| OU stationary covariance bias | 1.003666 | 1.0 |
+| SGD absolute covariance bias | 2.005571 | 2.0 |
+| SGD relative covariance bias | 1.005571 | 1.0 |
+| SGD minibatch covariance scaling | -1.000000 | -1.0 |
+
+The mean absolute exponent deviation is 0.002737.
+The maximum absolute exponent deviation is 0.005571.
+
+All nine fitted exponents differ from their theoretical
+benchmarks by less than 0.56% in relative terms.
+
+These quantities describe different mathematical
+convergence and scaling relationships and should not
+be interpreted as interchangeable numerical solver orders.
+
+### Correlated and Rank-Deficient Brownian Diffusion
+
+| Metric | Numerical result |
+|---|---:|
+| Independent terminal covariance relative error | 2.4282% |
+| Correlated terminal covariance relative error | 1.7731% |
+| Correlated increment covariance relative error | 0.04147% |
+| Independent radial diagnostic rejection rate | 5/100 |
+| Rank-deficient subspace constraint residual | 5.33e-15 |
+
+The original radial distribution rejection is retained
+and investigated through independent terminal-distribution
+replications.
+
+The observed rejection frequency is consistent with the
+nominal significance level, although the replication
+experiment does not independently validate the complete
+Brownian path simulator.
+
+### Multidimensional Ito Calculus
+
+| Metric | Numerical result |
+|---|---:|
+| Quadratic covariation convergence order | 0.500789 |
+| Convergence regression R-squared | 0.999927 |
+| Discrete product identity residual | 1.07e-14 |
+| Product approximation RMSE with Ito correction | 0.072810 |
+| Product approximation RMSE without correction | 0.604010 |
+| Uncorrected product bias | -0.599606 |
+| Quadratic energy identity residual | 2.84e-14 |
+| Infinitesimal generator | 4.64 |
+
+The mixed Ito correction substantially reduces systematic
+approximation error in nonlinear transformations of
+correlated stochastic processes.
+
+Exact discrete identities distinguish implementation
+errors from stochastic integration approximation errors.
+
+### Multidimensional Numerical Solvers
+
+The notebook implements vectorized Euler-Maruyama and
+commutative-noise Milstein solvers with rectangular
+diffusion matrices and coupled Brownian increments.
+
+The multidimensional Euler-Maruyama implementation
+passes six notebook-level validation tests.
+
+These tests are separate from the repository's existing
+118 automated pytest tests.
+
+The arithmetic Brownian motion benchmark produces a
+maximum pathwise error of approximately 2.75e-14.
+
+The correlated geometric Brownian motion benchmark
+produces a terminal strong RMSE of approximately
+0.016698 at 256 time steps.
+
+The multidimensional solver implementations currently
+reside within Notebook 08.
+
+### Commutative versus Noncommutative Noise
+
+| Method and diffusion structure | Observed strong order |
+|---|---:|
+| Euler-Maruyama, commutative GBM | 0.501622 |
+| Milstein, commutative GBM | 0.996548 |
+| Euler-Maruyama, noncommutative system | 0.506556 |
+| Milstein without Levy area, noncommutative system | 0.501515 |
+
+At 1,024 time steps, commutative Milstein achieves
+approximately 62.04 times smaller terminal RMSE
+than Euler-Maruyama in the investigated GBM system.
+
+The noncommutative counterexample demonstrates that
+omitting antisymmetric iterated stochastic integrals
+can prevent the simplified Milstein method from
+achieving strong order one.
+
+The noncommutative reference integral is approximated
+on a fine Brownian grid rather than sampled exactly.
+
+### Multivariate Ornstein-Uhlenbeck Dynamics
+
+| Metric | Numerical result |
+|---|---:|
+| Continuous Lyapunov residual | 4.079e-16 |
+| Exact transition covariance agreement | 4.190e-17 |
+| Stationary covariance relative error | 0.7897% |
+| Stationary covariance condition number | 657.63 |
+| Mahalanobis distribution KS p-value | 0.392929 |
+| Invariant covariance bias order | 1.003666 |
+
+Exact Gaussian transition simulation provides an
+analytical benchmark for multidimensional linear SDEs.
+
+The deterministic continuous and discrete Lyapunov
+comparison isolates stationary discretization bias
+from Monte Carlo sampling uncertainty.
+
+### Numerical Stability and Nonnormality
+
+| Metric | Numerical result |
+|---|---:|
+| Critical Euler-Maruyama time step | 1.504984 |
+| Maximum nonnormal transient amplification | 5.0312x |
+| Nonnormal stationary energy amplification | 45.44x |
+
+Stable deterministic drift eigenvalues do not
+guarantee mean-square stochastic stability.
+
+Nonnormal drift operators can amplify transient
+dynamics and stationary stochastic energy despite
+unchanged eigenvalues.
+
+Long-horizon multiplicative-noise Monte Carlo
+experiments substantially underestimate some
+analytical second moments.
+
+Rare high-energy trajectories provide a plausible
+explanation, but dedicated tail diagnostics are
+required to establish the cause.
+
+### Covariance Estimation and Effective Rank
+
+For independent Gaussian observations with covariance
+matrix Sigma, relative covariance RMSE depends on the
+sample size and participation-ratio effective rank.
+
+The following experiment uses 100-dimensional
+Gaussian observations, 2,000 samples and 30
+independent replications.
+
+| Covariance profile | Effective rank | Empirical relative RMSE |
+|---|---:|---:|
+| Isotropic | 100.0000 | 22.4727% |
+| Moderate spectral decay | 55.8717 | 16.8624% |
+| Strong spectral decay | 10.0333 | 7.5198% |
+| Exact rank 10 | 10.0000 | 7.5490% |
+| Exact rank 1 | 1.0000 | 3.4632% |
+
+The findings demonstrate that covariance estimation
+accuracy depends on spectral structure as well as
+ambient dimensionality under Gaussian sampling.
+
+### High-Dimensional Computational Scalability
+
+| Metric | Numerical result |
+|---|---:|
+| Maximum state dimension | 100 |
+| Monte Carlo trajectories | 1,000 |
+| Time steps | 128 |
+| Runtime repetitions | 3 |
+| Full trajectory output storage at dimension 100 | 98.42 MiB |
+| Terminal-only output storage | 0.763 MiB |
+| Output storage reduction factor | 129x |
+| Output storage reduction | 99.2248% |
+
+Low-rank diffusion and terminal-only simulation
+reduce computational or storage requirements
+in the investigated implementation.
+
+Output array storage is not peak process memory.
+Measured runtime exponents are descriptive and
+do not establish universal computational complexity.
+
+### Brownian SDE Approximations of SGD
+
+For a quadratic objective with positive definite
+Hessian H, constant per-example gradient covariance C,
+learning rate eta and minibatch size B, discrete SGD
+and its first-order Brownian diffusion approximation
+generally have different stationary covariances.
+
+The stationary covariance discrepancy is asymptotically
+second-order in absolute terms and first-order in
+relative terms with respect to the learning rate.
+
+| Learning rate | Relative stationary covariance discrepancy |
+|---:|---:|
+| 0.001 | 0.0386% |
+| 0.005 | 0.1940% |
+| 0.010 | 0.3909% |
+| 0.025 | 1.0008% |
+| 0.050 | 2.0959% |
+| 0.100 | 4.7645% |
+| 0.150 | 8.9616% |
+| 0.200 | 19.9879% |
+| 0.240 | 109.4749% |
+
+The discrete SGD stability boundary for the
+investigated quadratic model is eta = 0.25.
+
+The Brownian approximation error increases
+substantially near this stability boundary.
+
+Increasing batch size reduces absolute stochastic
+variability according to inverse batch-size scaling,
+but does not reduce the relative covariance
+discrepancy under this constant-covariance model.
+
+### Isotropic versus Anisotropic Gradient Noise
+
+| Metric | Anisotropic model | Isotropic model |
+|---|---:|---:|
+| Gradient noise trace | 7.620000 | 7.620000 |
+| Gradient noise effective rank | 1.984402 | 5.000000 |
+| Stationary covariance effective rank | 1.786654 | 2.818182 |
+| Stationary covariance condition number | 81.901145 | 16.000000 |
+
+The trace-matched isotropic approximation produces
+a relative stationary covariance error of 47.5836%.
+
+Matching total gradient variance does not preserve
+directional covariance information.
+
+### Matched-Covariance Non-Gaussian SGD
+
+The controlled experiment compares Gaussian,
+standardized Student-t and Rademacher gradient
+noise models with identical theoretical covariance.
+
+| Noise distribution | Excess kurtosis | Probability beyond three standard deviations |
+|---|---:|---:|
+| Gaussian | 0.005625 | 0.245% |
+| Student-t | 1.486531 | 0.695% |
+| Rademacher | -0.522173 | 0.015% |
+| Gaussian reference | 0 | 0.26998% |
+
+The Gaussian reference diagnostics are not rejected
+for Gaussian gradient noise.
+
+Student-t and Rademacher gradient noise produce
+statistically significant deviations after Holm
+multiple-testing correction.
+
+Matching the first two moments does not establish
+distributional equivalence.
+
+The reference Gaussian covariance corresponds to
+discrete SGD, separating non-Gaussianity from
+continuous-time covariance approximation error.
+
+### Low-Rank Gradient Noise Propagation
+
+| Gradient noise rank | Stationary covariance rank | Effective stationary rank |
+|---:|---:|---:|
+| 1 | 5 | 1.114815 |
+| 2 | 5 | 1.669219 |
+| 3 | 5 | 1.764621 |
+| 5 | 5 | 1.786654 |
+
+Coupled drift dynamics propagate stochastic variability
+across state-space directions.
+
+Rank-one gradient noise can generate full-rank
+stationary covariance while retaining substantially
+lower effective stochastic dimensionality.
+
+### Research Hypothesis Assessment
+
+| Hypothesis | Assessment |
+|---|---|
+| Brownian covariance structure | Empirically supported |
+| Euler-Maruyama convergence | Empirically supported |
+| Commutative Milstein convergence | Empirically supported |
+| Multidimensional stochastic stability | Empirically supported |
+| Computational scalability | Supported within tested configurations |
+| Limitations of isotropic diffusion | Empirically supported |
+
+### Research Relevance
+
+The experiment distinguishes numerical discretization
+error, covariance estimation uncertainty, diffusion
+anisotropy, stochastic stability and distributional
+approximation error.
+
+The SGD experiments demonstrate that accurate matching
+of the leading conditional drift and covariance does
+not guarantee accurate finite-time or stationary
+probability distributions.
+
+The findings provide controlled mathematical benchmarks
+for investigating the limits of Brownian SDE models
+for stochastic gradient descent in deep neural networks.
+
+### Methodological Limitations
+
+- Numerical experiments do not constitute formal proofs.
+- Strong convergence estimates use finite time grids.
+- Weak convergence results concern selected analytical observables.
+- Noncommutative reference integrals contain discretization error.
+- A general Levy-area Milstein solver is not implemented.
+- Statistical non-rejection does not establish distributional equality.
+- Long-horizon moment estimates can be sensitive to rare trajectories.
+- Runtime measurements depend on hardware and implementation.
+- Output storage is not peak process memory.
+- Scalability experiments are limited to 100 state dimensions.
+- SGD experiments use synthetic quadratic optimization.
+- Gradient noise is additive with constant covariance.
+- Student-t and Rademacher noise are synthetic models.
+- Actual neural network gradient noise is not evaluated.
+
+Academic references and detailed mathematical derivations
+are provided in the research notebook.
+
+---
+
 ## Research Roadmap
 
 ### Brownian Motion
@@ -921,7 +1321,25 @@ derivations are provided in the research notebook.
 - [x] Monte Carlo noise-floor analysis
 - [x] Independent-pilot control variate estimation
 - [x] Nonlinear SDE instability and tamed Euler stress tests
-- [ ] Multidimensional SDEs
+- [x] Multidimensional SDEs
+- [x] Correlated and rank-deficient Brownian diffusion
+- [x] Multidimensional Ito calculus and quadratic covariation
+- [x] General multidimensional Euler-Maruyama solver
+- [x] Rectangular and state-dependent diffusion matrices
+- [x] Multivariate Ornstein-Uhlenbeck processes
+- [x] Van Loan exact Gaussian transitions
+- [x] Continuous and discrete Lyapunov equations
+- [x] Commutative multidimensional Milstein method
+- [x] Noncommutative noise counterexample
+- [x] Multidimensional strong and weak convergence
+- [x] Multidimensional mean-square stability
+- [x] Nonnormal stochastic amplification
+- [x] Effective-rank covariance estimation
+- [x] High-dimensional computational scalability
+- [x] Multidimensional quadratic SGD diffusion benchmark
+- [x] Isotropic versus anisotropic gradient covariance
+- [x] Matched-covariance non-Gaussian SGD experiments
+- [x] Low-rank gradient noise propagation
 
 ### Non-Gaussian Stochastic Models
 
@@ -937,24 +1355,30 @@ derivations are provided in the research notebook.
 - Monte Carlo estimates contain sampling uncertainty.
 - Numerical approximations and quadrature may introduce discretization bias; exact transitions preserve grid-point laws up to floating-point error.
 - Marginal goodness-of-fit tests do not establish the full joint law of a process.
-- The scalar SGD benchmark assumes quadratic loss and independent additive Gaussian gradient noise.
+- The scalar and multidimensional SGD benchmarks assume quadratic loss and independent additive gradient noise with constant covariance.
 - The fitted stationary Wasserstein exponent uses analytical variances, not an independent Monte Carlo convergence estimate.
 - Pointwise confidence intervals are not simultaneous intervals.
 - Convergence regressions are descriptive.
-- Correlated Brownian simulations assume positive-definite covariance.
+- Notebook 08 supports positive semidefinite and rank-deficient covariance through spectral factorization.
 - Empirical neural network gradient noise is not yet investigated.
-- Scalar Milstein results do not establish convergence for general multidimensional noncommutative noise.
+- Scalar and commutative multidimensional Milstein results do not establish convergence for general noncommutative noise.
 - Runtime measurements and empirical accuracy targets depend on hardware, implementation and the tested resolutions.
+
+- The noncommutative stochastic integral benchmark uses a fine-grid reference rather than exact Levy area simulation.
+- High-dimensional scalability experiments are limited to 100 state dimensions.
+- Matched-covariance Student-t and Rademacher gradient noise experiments use synthetic noise models.
+- Output storage measurements do not represent peak process memory.
 
 ## Research Status
 
-Notebooks 01–07: completed experimental work.
+Notebooks 01–08: completed experimental work.
 
-Next research objective: Notebook 08 — Multidimensional SDEs.
+Next research objective: Notebook 09 — Lévy-Driven SDEs.
 
-Subsequent research will investigate Lévy-driven
-stochastic differential equations and SDE
-approximations of stochastic gradient descent.
+Subsequent research will investigate Lévy processes,
+alpha-stable stochastic drivers, jump-driven stochastic
+differential equations and further SDE approximations
+of stochastic gradient descent.
 
 The repository represents an ongoing independent
 computational investigation of established mathematical
