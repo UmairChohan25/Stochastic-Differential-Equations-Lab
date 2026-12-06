@@ -40,7 +40,7 @@ in deep neural networks.
 | 04 | [Classical SDEs and Exact Solutions](notebooks/04_classical_sdes_exact_solutions.ipynb) | Completed |
 | 05 | [Euler–Maruyama Method](notebooks/05_euler_maruyama_method.ipynb) | Completed |
 | 06 | [Milstein Method](notebooks/06_milstein_method.ipynb) | Completed |
-| 07 | Strong and Weak Convergence | Planned |
+| 07 | [Strong and Weak Convergence](notebooks/07_strong_weak_convergence.ipynb) | Completed |
 | 08 | Multidimensional SDEs | Planned |
 | 09 | Lévy-Driven SDEs | Planned |
 | 10 | SDE Approximations of SGD | Planned |
@@ -279,7 +279,7 @@ python -m pytest tests/ -v
 Latest recorded regression result:
 
 ```text
-118 passed in 0.24s
+118 passed in 0.26s
 ```
 
 The recorded execution time is hardware dependent.
@@ -668,6 +668,189 @@ The results distinguish pathwise accuracy, expectation accuracy, stability and c
 
 ---
 
+## Experiment 07: Strong and Weak Convergence
+
+This experiment investigates the interaction between
+numerical discretization bias, strong approximation error,
+Monte Carlo sampling uncertainty and variance reduction
+for stochastic differential equations.
+
+[View Research Notebook](notebooks/07_strong_weak_convergence.ipynb)
+
+### Mathematical and Statistical Methods
+
+- Nested Brownian discretizations and common random numbers
+- Exact geometric Brownian motion reference solutions
+- Analytical strong RMSE benchmarks
+- Terminal and maximum grid-point L1, L2 and L4 errors
+- Global and local convergence-order estimation
+- Fitting-range sensitivity analysis
+- Trajectory-level bootstrap uncertainty quantification
+- Analytical polynomial weak bias through Gaussian moments
+- Lognormal quadrature for nonlinear observables
+- Conventional and coupled Monte Carlo weak estimation
+- Observable-dependent variance reduction
+- Monte Carlo noise-floor and sample-size analysis
+- Independent-pilot control variate estimation
+- Exact Ornstein–Uhlenbeck noise coupling
+- Non-globally Lipschitz drift stress testing
+- Tamed Euler discretization
+- Repeated computational efficiency benchmarking
+
+### Experimental Configuration
+
+| Parameter | Value |
+|---|---:|
+| Initial condition | 1.0 |
+| GBM drift | 0.2 |
+| GBM diffusion | 0.4 |
+| Terminal time | 1.0 |
+| Monte Carlo trajectories | 20,000 |
+| Discretization levels | 9 |
+| Minimum time steps | 8 |
+| Maximum time steps | 2,048 |
+| Bootstrap replications | 1,000 |
+| Observable functions | 9 |
+| Random seed | 42 |
+
+### Strong Convergence Results
+
+| Method | Empirical order | Analytical finite-grid order | Theoretical order |
+|---|---:|---:|---:|
+| Euler–Maruyama | 0.501224 | 0.500752 | 0.5 |
+| Milstein | 0.997585 | 0.999199 | 1.0 |
+
+The primary regression uses the five finest
+discretization levels.
+
+### Bootstrap Uncertainty
+
+| Method | Bootstrap mean | Bootstrap SE | 95% percentile interval |
+|---|---:|---:|---|
+| Euler–Maruyama | 0.501080 | 0.003806 | [0.493619, 0.508480] |
+| Milstein | 0.997589 | 0.001732 | [0.994197, 1.001132] |
+
+Both analytical finite-grid orders and asymptotic
+theoretical orders lie within the corresponding
+terminal RMSE bootstrap intervals.
+
+All 18 analytical strong RMSE benchmarks lie within
+their individual delta-method confidence intervals.
+
+Maximum grid-point convergence estimates exhibit
+finite-resolution effects that are less apparent in
+terminal-time error measurements.
+
+### Weak Convergence Results
+
+| Observable | EM conventional | EM coupled | Milstein conventional | Milstein coupled |
+|---|---:|---:|---:|---:|
+| Identity | 0.072704 | 1.128508 | 0.048118 | 0.994625 |
+| Quadratic | 0.075057 | 1.236732 | 0.054039 | 0.996531 |
+| Cubic | 0.089170 | 0.992706 | 0.055842 | 0.996651 |
+| Quartic | 0.099426 | 0.881985 | 0.054149 | 0.996283 |
+
+Conventional Monte Carlo estimates substantially
+underestimate the analytical first-order weak
+convergence rates over the selected refinement range.
+
+Coupled estimation recovers approximately first-order
+weak convergence for Milstein across the continuous
+observables investigated.
+
+Euler–Maruyama also benefits from coupling, although
+some observable biases remain difficult to resolve.
+
+### Monte Carlo Noise-Floor Analysis
+
+| Metric | Conventional | Coupled |
+|---|---:|---:|
+| Individually detectable weak biases | 18/162 | 130/162 |
+| Polynomial comparisons below one-SE noise floor | 60/72 | 2/72 |
+| Noise-dominated polynomial comparisons | 83.33% | 2.78% |
+
+Coupling reduces the number of noise-dominated
+polynomial bias comparisons by approximately 96.67%.
+
+All 72 analytical polynomial biases lie within their
+corresponding individual paired confidence intervals.
+
+### Variance Reduction
+
+Selected variance reduction factors at the finest
+discretization level are:
+
+| Observable | Euler–Maruyama | Milstein |
+|---|---:|---:|
+| Identity | 23,543x | 65,208,570x |
+| Quadratic | 18,419x | 26,004,350x |
+| Cubic | 11,813x | 10,007,160x |
+| Quartic | 6,668x | 4,540,497x |
+| Gaussian kernel | 23,207x | 165,590,200x |
+
+These quantities compare estimated sampling variances.
+They do not represent computational speedups.
+
+### Additional SDE Benchmarks
+
+The additive-noise Ornstein–Uhlenbeck experiment
+produces an empirical strong convergence order of
+approximately 1.006277, consistent with the
+first-order strong convergence expected for this model.
+
+The nonlinear cubic-drift stress experiment illustrates
+the potential numerical instability of explicit Euler
+discretization and the stabilizing effect of tamed Euler.
+
+The finite-sample stress experiment does not constitute
+a mathematical proof of moment divergence.
+
+### Research Hypothesis Assessment
+
+| Hypothesis | Assessment |
+|---|---|
+| First-order polynomial weak convergence | Supported |
+| Conventional Monte Carlo noise-floor limitations | Supported |
+| Variance reduction through coupling | Supported |
+| Observable-dependent weak bias | Supported |
+| Milstein coupled estimation advantage | Supported |
+| Non-smooth observable convergence | Inconclusive |
+
+### Research Relevance
+
+The experiment distinguishes numerical approximation
+accuracy from statistical estimation accuracy.
+
+It demonstrates that a theoretically convergent
+numerical method may appear not to converge when
+Monte Carlo uncertainty dominates discretization bias.
+
+Trajectory coupling provides an effective approach
+to resolving this statistical limitation.
+
+These observations are relevant to the numerical
+evaluation of continuous-time stochastic models
+of discrete stochastic optimization.
+
+They do not independently establish the validity
+of Brownian SDE models for neural network SGD.
+
+### Methodological Limitations
+
+- Convergence orders are estimated over finite grids.
+- Bootstrap intervals quantify finite-grid estimator uncertainty.
+- Pointwise intervals do not provide simultaneous coverage.
+- Polynomial observables may be sensitive to rare trajectories.
+- Zero observed indicator discordance does not establish zero bias.
+- Variance reduction factors are not runtime speedups.
+- Nonlinear stress tests do not establish moment divergence.
+- Results are specific to the investigated benchmark equations.
+
+Academic references and detailed mathematical
+derivations are provided in the research notebook.
+
+---
+
 ## Research Roadmap
 
 ### Brownian Motion
@@ -730,7 +913,14 @@ The results distinguish pathwise accuracy, expectation accuracy, stability and c
 - [x] Dedicated Milstein automated tests
 - [x] Full 118-test regression validation
 - [x] Clean-kernel validation of Notebooks 05 and 06
-- [ ] Dedicated strong and weak convergence study (Notebook 07)
+- [x] Dedicated strong and weak convergence study (Notebook 07)
+- [x] Trajectory-level bootstrap uncertainty analysis
+- [x] Analytical polynomial weak bias benchmarks
+- [x] Conventional versus coupled Monte Carlo estimation
+- [x] Observable-dependent variance reduction
+- [x] Monte Carlo noise-floor analysis
+- [x] Independent-pilot control variate estimation
+- [x] Nonlinear SDE instability and tamed Euler stress tests
 - [ ] Multidimensional SDEs
 
 ### Non-Gaussian Stochastic Models
@@ -758,7 +948,18 @@ The results distinguish pathwise accuracy, expectation accuracy, stability and c
 
 ## Research Status
 
-Notebooks 01–06: completed experimental work. Next: Notebook 07, a dedicated investigation of strong and weak convergence, followed by multidimensional and Lévy-driven SDEs. Ongoing independent computational investigation of established mathematical results in stochastic analysis, stochastic differential equations and scientific computing.
+Notebooks 01–07: completed experimental work.
+
+Next research objective: Notebook 08 — Multidimensional SDEs.
+
+Subsequent research will investigate Lévy-driven
+stochastic differential equations and SDE
+approximations of stochastic gradient descent.
+
+The repository represents an ongoing independent
+computational investigation of established mathematical
+results in stochastic analysis, stochastic differential
+equations and scientific computing.
 
 ## License
 
