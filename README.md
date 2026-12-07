@@ -42,7 +42,7 @@ in deep neural networks.
 | 06 | [Milstein Method](notebooks/06_milstein_method.ipynb) | Completed |
 | 07 | [Strong and Weak Convergence](notebooks/07_strong_weak_convergence.ipynb) | Completed |
 | 08 | [Multidimensional SDEs](notebooks/08_multidimensional_sdes.ipynb) | Completed |
-| 09 | Lévy-Driven SDEs | Planned |
+| 09 | [Lévy-Driven SDEs](notebooks/09_levy_driven_sdes.ipynb) | Completed |
 | 10 | SDE Approximations of SGD | Planned |
 
 ---
@@ -289,6 +289,11 @@ The recorded execution time is hardware dependent.
 Notebooks 05 and 06 have both been successfully executed
 from fresh Jupyter kernels following solver standardization.
 
+Notebook 09 has also been independently executed from a
+clean kernel, with all 96 populated cells completed,
+zero execution errors and all 13 internal numerical
+validation checks passed.
+
 ```bash
 jupyter nbconvert --to notebook --execute \
     notebooks/05_euler_maruyama_method.ipynb \
@@ -303,6 +308,31 @@ jupyter nbconvert --to notebook --execute \
     --ExecutePreprocessor.timeout=1200
 ```
 
+Notebook 09 clean-kernel validation:
+
+```bash
+python -m jupyter nbconvert --to notebook --execute \
+    notebooks/09_levy_driven_sdes.ipynb \
+    --output 09_validation.ipynb \
+    --output-dir /tmp \
+    --ExecutePreprocessor.timeout=1200
+```
+
+| Validation component | Result |
+|----------------------|--------|
+| Total cells | 96 |
+| Code cells | 64 |
+| Markdown cells | 32 |
+| Execution errors | 0 |
+| Unexecuted code cells | 0 |
+| Internal numerical checks | 13/13 passed |
+| Repository regression tests | 118/118 passed |
+
+The notebook-specific numerical checks are distinct from
+the existing repository unit tests. The regression suite
+does not independently test every notebook-local Lévy
+simulation function.
+
 Successful automated testing and notebook execution
 support computational reproducibility but do not
 constitute mathematical proofs of convergence.
@@ -312,6 +342,15 @@ constitute mathematical proofs of convergence.
 ```text
 Stochastic-Differential-Equations-Lab/
 ├── notebooks/
+│   ├── 01_brownian_motion.ipynb
+│   ├── 02_ito_stochastic_integration.ipynb
+│   ├── 03_ito_formula_stochastic_calculus.ipynb
+│   ├── 04_classical_sdes_exact_solutions.ipynb
+│   ├── 05_euler_maruyama_method.ipynb
+│   ├── 06_milstein_method.ipynb
+│   ├── 07_strong_weak_convergence.ipynb
+│   ├── 08_multidimensional_sdes.ipynb
+│   └── 09_levy_driven_sdes.ipynb
 ├── src/
 │   ├── __init__.py
 │   ├── processes.py
@@ -1251,6 +1290,566 @@ are provided in the research notebook.
 
 ---
 
+## Experiment 09: Lévy-Driven Stochastic Differential Equations
+
+**Notebook:** [09_levy_driven_sdes.ipynb](notebooks/09_levy_driven_sdes.ipynb)
+
+**Status:** Completed
+
+This experiment extends classical Brownian stochastic
+differential equations to discontinuous and heavy-tailed
+stochastic systems driven by Lévy processes.
+
+The investigation combines mathematical derivations,
+exact grid-point simulation, numerical approximation,
+distributional validation, fractional moment analysis
+and applications to stochastic gradient descent.
+
+### Mathematical and Computational Methods
+
+- Lévy processes and their defining properties.
+- Lévy–Khintchine representation.
+- Lévy–Itô decomposition.
+- Poisson and compensated Poisson processes.
+- Compound Poisson processes with Gaussian jump sizes.
+- Brownian jump-diffusion processes.
+- Symmetric alpha-stable Lévy processes.
+- Stable Lévy measures and jump activity.
+- Characteristic function validation.
+- Fractional absolute moments.
+- Hill tail-index estimation.
+- Empirical characteristic function parameter estimation.
+- Small-jump truncation and Gaussian approximation.
+- Itô calculus for discontinuous semimartingales.
+- Exact compound Poisson-driven OU solutions.
+- Fixed-grid and jump-adapted Euler methods.
+- Exact stable-driven OU transitions.
+- Coupled fractional strong convergence.
+- Deterministic weak characteristic function convergence.
+- Stationary distributions and numerical stability.
+- Heavy-tailed stochastic gradient descent.
+- Learning-rate-dependent stationary scaling.
+- Repeated computational benchmarking.
+
+### Experimental Configuration
+
+| Parameter | Configuration |
+|-----------|---------------|
+| Base random seed | 42 |
+| Standard time horizon | 1.0 |
+| Stable parameters | 0.7, 1.0, 1.2, 1.5, 1.8, 2.0 |
+| Primary SGD stability parameters | 1.2, 1.5, 1.8, 2.0 |
+| Distribution validation samples | Up to 20,000 per configuration |
+| Stable path validation | 5,000 trajectories per parameter |
+| Stationary invariance validation | 10,000 observations per parameter |
+| Compound Poisson convergence | 1,000 coupled trajectories |
+| Fractional strong moment order | 0.25 |
+| Stable OU quadrature orders | 64 and 128 |
+| SGD comparison | 2,000 trajectories per parameter |
+| Benchmark repetitions | 7 |
+| Notebook cells | 96 |
+| Internal numerical checks | 13 |
+
+### Lévy Process Distributional Validation
+
+Exact grid-point simulation was investigated for
+Poisson, compound Poisson, Brownian jump-diffusion
+and symmetric stable processes.
+
+Empirical characteristic functions provided a unified
+distributional validation framework without requiring
+finite population variance.
+
+The Gaussian and Cauchy special cases were additionally
+examined using fully specified one-sample
+Kolmogorov–Smirnov tests.
+
+For the adopted stable characteristic function
+
+$$
+\phi_\alpha(u)=\exp(-|u|^\alpha),
+$$
+
+the Gaussian special case has variance 2 rather than 1.
+
+The non-Gaussian stable cases have infinite population
+variance, requiring alternative statistical diagnostics.
+
+### Fractional Moments and Heavy-Tail Estimation
+
+The experiments distinguish between:
+
+- Finite population moments with finite estimator variance.
+- Finite population moments with infinite estimator variance.
+- Infinite population moments.
+
+For non-Gaussian symmetric stable distributions,
+positive absolute moments exist when
+
+$$
+0<p<\alpha.
+$$
+
+Conventional finite-variance Monte Carlo inference
+additionally requires
+
+$$
+2p<\alpha.
+$$
+
+The Hill estimator exhibited sensitivity to the
+selection of upper order statistics.
+
+Empirical characteristic function regression produced
+a maximum absolute stability parameter estimation
+error of approximately 0.007984 across the tested
+correctly specified stable distributions.
+
+This comparison does not establish universal estimator
+superiority or robustness under model misspecification.
+
+### Small-Jump Truncation and Gaussian Approximation
+
+The stable Lévy measure is
+
+$$
+\nu(dz)=C_\alpha |z|^{-1-\alpha}\,dz.
+$$
+
+For truncation threshold epsilon, the retained jump
+intensity scales as
+
+$$
+\lambda_\varepsilon
+=
+O(\varepsilon^{-\alpha}).
+$$
+
+The deterministic characteristic exponent errors
+satisfy the theoretical approximation orders
+
+$$
+E_{\mathrm{truncation}}
+=
+O(\varepsilon^{2-\alpha}),
+$$
+
+and
+
+$$
+E_{\mathrm{Gaussian}}
+=
+O(\varepsilon^{4-\alpha}).
+$$
+
+The numerical results closely reproduced these
+theoretical exponents.
+
+| Stability parameter | Observed truncation order | Theoretical order | Observed Gaussian order | Theoretical order |
+|---------------------|---------------------------|-------------------|-------------------------|-------------------|
+| 0.7 | 1.297929 | 1.3 | 3.298690 | 3.3 |
+| 1.2 | 0.798499 | 0.8 | 2.798773 | 2.8 |
+| 1.5 | 0.498950 | 0.5 | 2.498832 | 2.5 |
+| 1.8 | 0.199523 | 0.2 | 2.198898 | 2.2 |
+
+The maximum absolute order discrepancies were
+approximately 0.002071 for truncation and 0.001310
+for Gaussian-corrected approximation.
+
+Gaussian correction substantially reduced empirical
+characteristic function errors in the investigated
+configurations.
+
+These are characteristic exponent approximation
+rates, not general SDE strong or weak convergence rates.
+
+### Itô Calculus with Jumps
+
+For a càdlàg semimartingale, the quadratic Itô
+identity includes the discontinuous quadratic
+variation contribution:
+
+$$
+X_t^2
+=
+X_0^2
++
+2\int_0^t X_{s-}\,dX_s
++
+[X]^c_t
++
+\sum_{0<s\leq t}(\Delta X_s)^2.
+$$
+
+The identity was numerically validated across 5,000
+compound Poisson trajectories.
+
+| Metric | Numerical result |
+|--------|------------------|
+| Maximum absolute identity error | 5.684342e-14 |
+| Number of simulated paths | 5,000 |
+
+Omitting the jump correction produced a substantial
+discrepancy, demonstrating its importance in
+discontinuous stochastic calculus.
+
+### Compound Poisson-Driven Ornstein–Uhlenbeck Dynamics
+
+The linear additive jump-driven model is
+
+$$
+dX_t
+=
+\theta(\mu-X_{t-})\,dt
++
+\sigma\,dJ_t.
+$$
+
+The exact analytical solution was used as the
+reference for coupled numerical comparisons.
+
+Both fixed-grid Euler and jump-adapted Euler
+exhibited approximately first-order terminal
+strong convergence.
+
+| Method | Error metric | Observed convergence order |
+|--------|--------------|----------------------------|
+| Fixed-grid Euler | MAE | 1.004369 |
+| Fixed-grid Euler | RMSE | 1.007702 |
+| Jump-adapted Euler | MAE | 0.970118 |
+| Jump-adapted Euler | RMSE | 0.968176 |
+
+The jump-adapted method reduced terminal RMSE
+across the tested resolutions but introduced
+additional computational overhead.
+
+The observed convergence orders apply to this
+linear additive finite-activity benchmark.
+
+### Symmetric Stable-Driven Ornstein–Uhlenbeck Dynamics
+
+The stable-driven OU model is
+
+$$
+dX_t
+=
+\theta(\mu-X_{t-})\,dt
++
+\sigma\,dL_t^{(\alpha)}.
+$$
+
+Its exact transition law permits grid-point
+simulation without time-discretization bias.
+
+The exact finite-time distribution has location
+
+$$
+m_t
+=
+\mu+(x_0-\mu)e^{-\theta t},
+$$
+
+and stable scale
+
+$$
+c_t
+=
+\sigma
+\left(
+\frac{1-e^{-\alpha\theta t}}
+{\alpha\theta}
+\right)^{1/\alpha}.
+$$
+
+### Fractional Strong and Weak Convergence
+
+For infinite-variance noise, the fractional terminal
+strong error is defined as
+
+$$
+e_p(h)
+=
+\left(
+\mathbb{E}|X_T-X_T^{(h)}|^p
+\right)^{1/p},
+\qquad 0<p<\alpha.
+$$
+
+The exact and Euler terminal solutions were coupled
+through the same underlying Lévy process.
+
+For the centered initial condition, the coupled
+error distribution is symmetric stable, with its
+scale computed using deterministic quadrature.
+
+This avoids incorrect coupling and fine-grid
+reference-solution bias.
+
+| Stability parameter | Fractional strong order | Weak CF order |
+|---------------------|-------------------------|---------------|
+| 2.0 | 1.014141 | 1.004357 |
+| 1.8 | 1.014384 | 1.004428 |
+| 1.5 | 1.014748 | 1.004063 |
+| 1.2 | 1.015111 | 1.003709 |
+| 1.0 | 1.015360 | 1.003891 |
+| 0.7 | 1.015776 | 1.004903 |
+
+Approximately first-order convergence was observed
+under both selected error metrics.
+
+The fractional strong error uses a moment order of
+0.25 and is not an ordinary norm.
+
+The weak convergence results concern characteristic
+functions rather than arbitrary test functions.
+
+### Stationary Distributions and Numerical Stability
+
+For positive mean reversion, the stable-driven
+OU process admits a stationary stable distribution
+with scale
+
+$$
+c_\infty
+=
+\sigma(\alpha\theta)^{-1/\alpha}.
+$$
+
+The Euler recursion is distributionally stable when
+
+$$
+|1-\theta h|<1.
+$$
+
+Numerical experiments illustrated stable contraction,
+oscillatory contraction, the critical stability
+boundary and unstable amplification.
+
+For non-Gaussian stable models, stationary
+distributions retain infinite variance despite
+mean reversion.
+
+For the Cauchy case, the Euler scheme reproduces
+the exact stationary marginal scale whenever
+
+$$
+0<\theta h\leq1.
+$$
+
+Exact stationary marginal agreement does not imply
+exact transient dynamics or temporal dependence.
+
+### Gaussian versus Stable-Driven SGD
+
+A scalar quadratic stochastic optimization model
+was investigated under additive symmetric
+stable gradient noise.
+
+Gradient noise distributions were matched by
+theoretical interquartile range rather than variance.
+
+| Stability parameter | Median terminal distance | 95% terminal distance | 99% terminal distance |
+|---------------------|--------------------------|-----------------------|-----------------------|
+| 2.0 | 0.024396 | 0.070260 | 0.089262 |
+| 1.8 | 0.030039 | 0.102542 | 0.203980 |
+| 1.5 | 0.050829 | 0.243820 | 0.725123 |
+| 1.2 | 0.110062 | 0.836344 | 3.423179 |
+
+Equal central noise dispersion did not produce
+equivalent optimization trajectories or
+extreme-event probabilities.
+
+The experiment does not establish that heavy-tailed
+SGD is universally inferior or superior to
+Gaussian-noise SGD.
+
+The quadratic benchmark contains a single global
+minimum and cannot evaluate basin escape or
+generalization performance.
+
+### Learning-Rate Scaling
+
+For the quadratic SGD recursion with additive
+symmetric stable gradient noise, the continuous-time
+approximation is
+
+$$
+dX_t
+=
+-\kappa(X_t-x^\ast)\,dt
++
+s\eta^{1-1/\alpha}\,dL_t^{(\alpha)}.
+$$
+
+The stationary scale satisfies
+
+$$
+c_{\mathrm{SGD}}(\eta)
+=
+O(\eta^{1-1/\alpha}).
+$$
+
+The numerical results closely reproduced the
+theoretical learning-rate scaling exponents.
+
+| Stability parameter | Observed exponent | Theoretical exponent |
+|---------------------|-------------------|----------------------|
+| 2.0 | 0.500897 | 0.500000 |
+| 1.8 | 0.445242 | 0.444444 |
+| 1.5 | 0.333931 | 0.333333 |
+| 1.2 | 0.166966 | 0.166667 |
+
+The maximum absolute exponent error was
+approximately 0.000897.
+
+Heavier-tailed stable models exhibit slower
+asymptotic reduction in stationary dispersion
+as the learning rate decreases.
+
+### Coupled SGD–SDE Strong Approximation
+
+For the centered quadratic benchmark and a common
+Lévy-process coupling, the fractional strong
+approximation error satisfies
+
+$$
+e_p(\eta)
+=
+O(\eta^{2-1/\alpha}).
+$$
+
+| Stability parameter | Observed order | Theoretical order |
+|---------------------|----------------|-------------------|
+| 2.0 | 1.511644 | 1.500000 |
+| 1.8 | 1.456283 | 1.444444 |
+| 1.5 | 1.345463 | 1.333333 |
+| 1.2 | 1.179086 | 1.166667 |
+
+The maximum absolute order discrepancy was
+approximately 0.012419.
+
+The additional learning-rate factor arises from
+the learning-rate dependence of the stochastic
+coefficient.
+
+This is not a universal strong convergence rate
+for general SGD or nonlinear Lévy-driven SDEs.
+
+### Consolidated Numerical Results
+
+| Research component | Maximum numerical error |
+|--------------------|-------------------------|
+| Compound Poisson strong convergence order | 0.03182449 |
+| Stable OU fractional strong convergence order | 0.01577597 |
+| Stable OU weak CF convergence order | 0.00490326 |
+| Jump truncation exponent order | 0.00207082 |
+| Gaussian correction exponent order | 0.00130966 |
+| Itô jump identity | 5.684342e-14 |
+| ECF stability parameter estimation | 0.00798372 |
+| Stationary learning-rate exponent | 0.00089660 |
+| Centered SGD–SDE approximation order | 0.01241922 |
+
+Convergence order errors are measured relative to
+the analytical reference exponents.
+
+### Computational Performance
+
+Repeated computational benchmarking used seven
+repetitions per method, including warm-up and
+randomized execution order.
+
+The experiments considered:
+
+- Exact stable OU trajectory simulation.
+- Euler stable OU trajectory simulation.
+- Direct stable terminal sampling.
+- Truncated stable terminal sampling.
+- Gaussian-corrected terminal sampling.
+
+Full trajectory simulation and terminal-only
+sampling were treated as different computational
+tasks.
+
+Runtime measurements are implementation-specific
+and do not establish universal computational
+complexity guarantees.
+
+### Numerical Validation and Reproducibility
+
+| Validation component | Result |
+|----------------------|--------|
+| Notebook schema validation | Passed |
+| Clean-kernel execution | Passed |
+| Total populated cells | 96 |
+| Code cells | 64 |
+| Markdown cells | 32 |
+| Execution errors | 0 |
+| Unexecuted populated code cells | 0 |
+| Internal numerical checks | 13/13 passed |
+| Existing repository regression tests | 118/118 passed |
+
+The notebook records the random seed, software
+versions, hardware architecture and Git revision.
+
+Lévy-specific simulation functions are implemented
+within Notebook 09. The existing repository test
+suite provides regression coverage for previously
+implemented reusable scientific computing modules.
+
+### Research Relevance
+
+This experiment directly supports the investigation
+of the limitations of Brownian SDE models for SGD
+in deep neural networks.
+
+It provides a controlled mathematical framework
+for studying discontinuous stochastic dynamics,
+heavy-tailed gradient noise, fractional convergence
+and learning-rate-dependent stochastic scaling.
+
+The results demonstrate the mathematical viability
+of Lévy-driven stochastic optimization under
+specified modeling assumptions.
+
+They do not establish that actual neural network
+gradient noise follows an alpha-stable distribution.
+
+### Methodological Limitations
+
+- Numerical experiments do not constitute formal proofs.
+- The principal SDE models are scalar, linear and additive.
+- General nonlinear and multiplicative Lévy SDEs are not investigated.
+- Marginal validation does not establish complete joint laws.
+- Non-Gaussian stable distributions have infinite variance.
+- Fractional moment estimators require appropriate moment conditions.
+- Hill estimates depend on threshold selection.
+- ECF parameter estimation assumes a stable model.
+- Quadrature comparisons are not certified error bounds.
+- Convergence slopes may contain pre-asymptotic effects.
+- Gaussian small-jump correction is an approximation.
+- Stationary marginal agreement does not imply exact temporal dynamics.
+- SGD experiments use synthetic additive gradient noise.
+- IQR matching does not imply equal variance or identical tail behavior.
+- Actual neural network gradient noise is not evaluated.
+- Runtime measurements depend on hardware and implementation.
+- Existing repository tests are not dedicated unit tests for every Lévy function.
+
+### References
+
+- Applebaum, D. (2009). *Lévy Processes and Stochastic Calculus*. Cambridge University Press.
+- Sato, K. (1999). *Lévy Processes and Infinitely Divisible Distributions*. Cambridge University Press.
+- Samorodnitsky, G., and Taqqu, M. S. (1994). *Stable Non-Gaussian Random Processes*. Chapman & Hall.
+- Asmussen, S., and Rosiński, J. (2001). Approximations of small jumps of Lévy processes with a view towards simulation. *Journal of Applied Probability*, 38(2), 482–493.
+- Jacod, J. (2004). [The Euler scheme for Lévy driven stochastic differential equations: Limit theorems](https://arxiv.org/abs/math/0410118).
+- Fournier, N. (2011). [Simulation and approximation of Lévy-driven stochastic differential equations](https://www.numdam.org/articles/10.1051/ps/2009017/).
+- Şimşekli, U., Sagun, L., and Gürbüzbalaban, M. (2019). [A Tail-Index Analysis of Stochastic Gradient Noise in Deep Neural Networks](https://proceedings.mlr.press/v97/simsekli19a.html).
+- Gürbüzbalaban, M., Şimşekli, U., and Zhu, L. (2021). [The Heavy-Tail Phenomenon in SGD](https://proceedings.mlr.press/v139/gurbuzbalaban21a.html).
+
+Additional references and detailed mathematical
+derivations are provided in the research notebook.
+
+---
+
 ## Research Roadmap
 
 ### Brownian Motion
@@ -1343,11 +1942,45 @@ are provided in the research notebook.
 
 ### Non-Gaussian Stochastic Models
 
-- [ ] Lévy processes
-- [ ] Alpha-stable processes
-- [ ] Jump-driven stochastic equations
-- [ ] Brownian versus Lévy approximations
+- [x] Lévy processes
+- [x] Lévy–Khintchine representation
+- [x] Lévy–Itô decomposition
+- [x] Poisson and compensated Poisson processes
+- [x] Compound Poisson processes
+- [x] Brownian jump-diffusion processes
+- [x] Alpha-stable processes
+- [x] Fractional absolute moment analysis
+- [x] Heavy-tail and extreme-event analysis
+- [x] Hill tail-index estimation
+- [x] Characteristic function parameter estimation
+- [x] Stable jump truncation
+- [x] Gaussian small-jump approximation
+- [x] Characteristic exponent convergence
+- [x] Itô calculus with jumps
+- [x] Jump-driven stochastic equations
+- [x] Exact compound Poisson-driven OU solutions
+- [x] Fixed-grid Euler approximation for additive jump models
+- [x] Jump-adapted Euler approximation
+- [x] Compound Poisson strong convergence
+- [x] Exact stable-driven OU transitions
+- [x] Fractional strong convergence under stable noise
+- [x] Deterministic weak characteristic function convergence
+- [x] Stable stationary distributions
+- [x] Stationary Euler bias
+- [x] Numerical stability under stable noise
+- [x] Brownian versus Lévy approximations in scalar quadratic SGD
+- [x] IQR-matched Gaussian and stable gradient noise
+- [x] Learning-rate-dependent stationary scaling
+- [x] Coupled fractional SGD–SDE approximation
+- [x] Repeated Lévy simulation benchmarks
+- [x] Notebook 09 numerical acceptance checks
+- [x] Notebook 09 clean-kernel validation
+- [ ] General nonlinear Lévy-driven SDEs
+- [ ] Multiplicative and state-dependent Lévy noise
+- [ ] Multidimensional Lévy-driven stochastic systems
 - [ ] Non-Gaussian and high-dimensional stochastic gradient dynamics
+- [ ] Empirical neural network gradient noise validation
+- [ ] Dedicated reusable Lévy simulation modules and unit tests
 
 ## Limitations
 
@@ -1355,7 +1988,8 @@ are provided in the research notebook.
 - Monte Carlo estimates contain sampling uncertainty.
 - Numerical approximations and quadrature may introduce discretization bias; exact transitions preserve grid-point laws up to floating-point error.
 - Marginal goodness-of-fit tests do not establish the full joint law of a process.
-- The scalar and multidimensional SGD benchmarks assume quadratic loss and independent additive gradient noise with constant covariance.
+- The scalar and multidimensional finite-variance SGD benchmarks assume quadratic loss and independent additive gradient noise with constant covariance.
+- Notebook 09 additionally considers independent additive symmetric stable gradient noise, for which covariance need not exist.
 - The fitted stationary Wasserstein exponent uses analytical variances, not an independent Monte Carlo convergence estimate.
 - Pointwise confidence intervals are not simultaneous intervals.
 - Convergence regressions are descriptive.
@@ -1369,16 +2003,32 @@ are provided in the research notebook.
 - Matched-covariance Student-t and Rademacher gradient noise experiments use synthetic noise models.
 - Output storage measurements do not represent peak process memory.
 
+- The Lévy-driven SDE convergence experiments are restricted primarily to scalar linear additive-noise models.
+- Characteristic exponent convergence rates do not establish general strong or weak SDE convergence rates.
+- Non-Gaussian stable noise requires moment-aware statistical validation.
+- Stable stationary marginal agreement does not establish exact temporal dynamics.
+- The centered SGD–SDE fractional convergence rates depend on the quadratic model and learning-rate-dependent noise coefficient.
+- Lévy-specific simulation functions remain notebook-local; the existing repository unit tests do not provide dedicated coverage for all such functions.
+
 ## Research Status
 
-Notebooks 01–08: completed experimental work.
+Notebooks 01–09: completed experimental work.
 
-Next research objective: Notebook 09 — Lévy-Driven SDEs.
+Notebook 09 has passed clean-kernel execution, with
+96 populated cells, zero execution errors and all
+13 internal numerical validation checks successful.
 
-Subsequent research will investigate Lévy processes,
-alpha-stable stochastic drivers, jump-driven stochastic
-differential equations and further SDE approximations
-of stochastic gradient descent.
+The existing repository regression suite continues
+to pass all 118 tests.
+
+Next research objective: Notebook 10 — SDE Approximations of SGD.
+
+Subsequent research will investigate the relationship
+between discrete stochastic gradient algorithms and
+continuous-time stochastic models, including Brownian
+and non-Gaussian approximations, learning-rate scaling,
+gradient noise structure and the limitations of
+diffusion-based stochastic optimization models.
 
 The repository represents an ongoing independent
 computational investigation of established mathematical
